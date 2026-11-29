@@ -14,7 +14,7 @@ html.embed header{height:56px}
 .charts .panel .viz-pie{margin:14px 0 6px}.charts .panel.wide{grid-column:1/-1}.charts .panel .viz-pie svg{width:164px;height:164px}
 .charts .panel .bar-row:first-of-type{margin-top:18px}
 @media(max-width:760px){html.embed aside{padding:6px 12px}}
-</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=24"></script><script src="fb.bundle.js?v=24"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
+</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=25"></script><script src="fb.bundle.js?v=25"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
 <aside><div class="brand"><span class="logo" aria-hidden="true">✓</span><div><strong>Hawar International School</strong><small>Middle School Student Affairs</small></div></div><nav aria-label="Dashboard navigation"><button data-tab="home">Overview</button><button data-tab="log">Incident Log</button><button data-tab="week">Weekly Summary</button></nav><small class="local">Edits and imports are saved to the shared database.</small></aside>
 <div class="shell"><header><span>Behavior and Discipline Dashboard</span><button id="importOpen">Import Excel</button></header><main><div id="content" aria-busy="true">Loading incident records…</div></main></div>
 <style>
@@ -40,6 +40,7 @@ html.embed header{height:56px}
  body.print-rep .charts .panel.wide{grid-column:1/-1}
  body.print-rep .viz-pair{grid-template-columns:1fr 1fr!important}
 }
+.orow{display:flex;gap:16px;margin:4px 0}.orow .chk{display:flex;gap:6px;align-items:center;font-weight:400}.orow input{width:auto}
 </style><div id="printArea"></div>
 <dialog id="editor" aria-labelledby="editTitle"><form id="recordForm"><div class="dialog-head"><h2 id="editTitle"></h2><button type="button" data-close="editor" aria-label="Close">✕</button></div><div id="recordFields" class="form-grid"></div><div class="actions"><button class="primary">Save Incident</button><button type="button" data-close="editor">Cancel</button></div></form></dialog>
 <dialog id="importer" aria-labelledby="importTitle"><form id="importForm"><div class="dialog-head"><h2 id="importTitle">Import Behavior Records</h2><button type="button" data-close="importer" aria-label="Close">✕</button></div><p class="muted">To load names, choose the original workbook or a separate Excel file with a Student Name, Full Name or Name column, then select Update Dropdowns. Your existing records and edits are kept. Replace Records and Import requires a Behavior Record sheet. Names are processed in this browser.</p><label class="field">Excel workbook<input id="workbook" type="file" accept=".xlsx" required></label><div class="actions"><button class="primary" id="updateDropdowns">Update Dropdowns</button><button id="importSubmit">Replace Records and Import</button><button type="button" data-close="importer">Cancel</button></div><p id="importError" role="alert"></p></form></dialog>
@@ -953,7 +954,7 @@ function printIncident(r){
   const html=repHead('Behavior Incident Report')+
    '<div class="rp-box"><h3>Student</h3><dl class="rp-grid">'+row('Name',nm)+row('Grade and section',r.grade)+row('Student ID',r.sid||rosterId(r.name))+row('Teaching model',r.model)+'</dl></div>'+
    '<div class="rp-box"><h3>Incident details</h3><dl class="rp-grid">'+row('Date',showDate(r.date))+row('Period',translate(r.period))+row('Location',translate(r.place))+row('Infraction',translate(r.violation))+row('Reported by',r.reporter)+row('School action',translate(r.action))+'</dl></div>'+
-   (r.involved?'<div class="rp-box"><h3>Other party</h3><dl class="rp-grid">'+row('Name',displayName(r.involved))+row('Grade and section',r.igrade)+row('Teaching model',r.imodel)+'</dl></div>':'')+
+   ((r.involved||r.iother)?'<div class="rp-box"><h3>Other party</h3><dl class="rp-grid">'+(r.iother?row('Group',r.iother):'')+row('Name',displayName(r.involved))+row('Grade and section',r.igrade)+row('Teaching model',r.imodel)+'</dl></div>':'')+
    (total?'<div class="rp-box"><h3>Record this school year</h3><p style="margin:0">'+n.format(total)+' incident'+(total===1?'':'s')+' recorded for this student, including this one.</p></div>':'')+
    '<div class="rp-sign"><div>Supervisor</div><div>Parent / guardian</div><div>Date</div></div>';
   printOut(html,'Incident Report - '+nm+' - '+(r.date||today));
@@ -1014,7 +1015,49 @@ function editor(record,prefill) {
       '<select name="'+field+'"'+required+'>'+options(fieldOptions(field,storedValue),storedValue)+'</select>';
     return '<label class="field">'+label+control+'</label>';
   }).join('');
+  setupOther(record);
   $('editor').showModal();
+}
+const OTHER_CATS=['Primary School Boys','Primary School Girls','Middle School Girls','High School Boys','High School Girls'];
+function nameMatches(q){
+  const w=searchText(q).split(' ').filter(Boolean);if(!w.length)return [];
+  const out=[];
+  for(const p of studentPool()){
+    const parts=searchText(p.name).split(' ').filter(Boolean);
+    let rank=null;
+    const used=new Set();let ok=true,sum=0;
+    for(const x of w){let best=-1;parts.forEach((t,i)=>{if(!used.has(i)&&t.startsWith(x)&&best<0)best=i;});if(best<0){ok=false;break;}used.add(best);sum+=best;}
+    if(ok)out.push([sum,p]);
+  }
+  return out.sort((a,b)=>a[0]-b[0]||a[1].name.localeCompare(b[1].name)).map(x=>x[1]).slice(0,40);
+}
+function setupOther(record){
+  const form=$('recordForm'),inv=form.elements.involved;if(!inv)return;
+  const lab=inv.closest('label'),ig=form.elements.igrade,im=form.elements.imodel;
+  const isOther=!!record?.iother;
+  const cur=inv.value;
+  lab.innerHTML='Other Party<div class="orow"><label class="chk"><input type="radio" name="omode" value="ms"'+(isOther?'':' checked')+'> Middle School Boys</label><label class="chk"><input type="radio" name="omode" value="oth"'+(isOther?' checked':'')+'> Others</label></div>'+
+   '<select name="iother" id="ocat" hidden><option value="">Select group</option>'+OTHER_CATS.map(c=>'<option'+(record?.iother===c?' selected':'')+'>'+c+'</option>').join('')+'</select>'+
+   '<div class="namebox" style="position:relative"><input type="text" id="oname" autocomplete="off" value="'+esc(displayName(cur))+'"><div class="suggest" id="osug" hidden></div></div><input type="hidden" name="involved" value="'+esc(cur)+'">';
+  const hid=lab.querySelector('input[name=involved]'),nm=$('oname'),box=$('osug'),cat=$('ocat');
+  const mode=()=>form.elements.omode.value;
+  const apply=()=>{const o=mode()==='oth';cat.hidden=!o;cat.required=o;nm.placeholder=o?'Student name (optional)':'Type the first letter of the name';
+    if(!o)cat.value='';
+    for(const f of [ig,im]){const l=f&&f.closest('label');if(l)l.style.display=o?'none':'';if(o&&f)f.value='';}
+    box.hidden=true;};
+  apply();
+  lab.querySelectorAll('input[name=omode]').forEach(r=>r.onchange=()=>{hid.value='';nm.value='';apply();});
+  nm.oninput=()=>{
+    if(mode()==='oth'){hid.value=nm.value.trim();return;}
+    hid.value='';
+    const list=nameMatches(nm.value);
+    if(!list.length){box.hidden=true;return;}
+    box.innerHTML=list.map((x,i)=>'<button type="button" class="sg-item" data-i="'+i+'"><strong>'+esc(x.name)+'</strong><span class="muted">'+esc(x.group||'')+'</span></button>').join('');
+    box._l=list;box.hidden=false;
+  };
+  box.onclick=e=>{const b=e.target.closest('.sg-item');if(!b)return;const x=box._l[+b.dataset.i];nm.value=x.name;hid.value=x.name;box.hidden=true;
+    if(ig&&x.group&&[...ig.options].some(o=>o.value===x.group))ig.value=x.group;};
+  lab.addEventListener('click',e=>{if(e.target.closest('.suggest'))e.preventDefault();});
 }
 function validDate(value) {
   const date=new Date(value+'T00:00:00Z');
@@ -1277,6 +1320,7 @@ document.addEventListener('click',async event=>{
 $('recordForm').addEventListener('submit',event=>{
   event.preventDefault();
   const values=Object.fromEntries([...new FormData(event.currentTarget)].map(([field,value])=>[field,clean(value)]));
+  delete values.omode;
   const original=records.find(r=>r.id===editId);
   const record={...original,...values,id:editId||crypto.randomUUID()};
   try{
