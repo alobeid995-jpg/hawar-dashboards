@@ -14,7 +14,7 @@ html.embed header{height:56px}
 .charts .panel .viz-pie{margin:14px 0 6px}.charts .panel.wide{grid-column:1/-1}.charts .panel .viz-pie svg{width:164px;height:164px}
 .charts .panel .bar-row:first-of-type{margin-top:18px}
 @media(max-width:760px){html.embed aside{padding:6px 12px}}
-</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=28"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
+</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=30"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
 <aside><div class="brand"><span class="logo" aria-hidden="true">✓</span><div><strong>Hawar International School</strong><small>Middle School Student Affairs</small></div></div><nav aria-label="Dashboard navigation"><button data-tab="home">Overview</button><button data-tab="log">Incident Log</button><button data-tab="week">Weekly Summary</button></nav><small class="local">Edits and imports are saved to the shared database.</small></aside>
 <div class="shell"><header><span>Behavior and Discipline Dashboard</span><button id="importOpen">Import Excel</button></header><main><div id="content" aria-busy="true">Loading incident records…</div></main></div>
 <style>
@@ -23,6 +23,7 @@ html.embed header{height:56px}
 .rp-title{font-size:1.35rem;font-weight:700;text-align:right}.rp-sub{font-size:.82rem;color:#4e6072;margin:0 0 12px}
 .rp-box{border:1px solid #d5e2db;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:#fff}
 .rp-box h3{margin:0 0 8px;font-size:1rem;color:#126251}
+.rp-sign{display:flex;justify-content:flex-end;margin:22px 0 0;break-inside:avoid;page-break-inside:avoid}.rp-sign>div{min-width:210px;text-align:center}.rp-sign img{display:block;height:58px;max-width:200px;margin:0 auto -6px;object-fit:contain}.rp-sign p{margin:0;border-top:1px solid #6b7c74;padding-top:4px;font-size:.9rem;color:#10261f}
 .rp-grid{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:.92rem}.rp-grid dt{color:#4e6072;font-weight:600}.rp-grid dd{margin:0}
 .rp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}.rp-tile{border:1px solid #d5e2db;background:#f4faf6;border-radius:12px;padding:10px 12px}.rp-tile strong{display:block;font-size:1.5rem;color:#126251}.rp-tile span{font-size:.8rem;color:#4e6072}
 .rp-table{width:100%;border-collapse:collapse;font-size:.82rem}.rp-table th{background:#e9f5ee;color:#126251;text-align:left;padding:6px 7px;border-bottom:2px solid #126251}.rp-table td{padding:6px 7px;border-bottom:1px solid #e3ece7;vertical-align:top}
@@ -941,12 +942,13 @@ function table() {
 }
 function repHead(title){return '<div class="rp-head"><div><strong>Hawar International School</strong><br>Middle School Boys Section</div><div class="rp-title">'+esc(title)+'</div></div><p class="rp-sub">Generated '+new Intl.DateTimeFormat('en-GB',{dateStyle:'long',timeZone:'Asia/Bahrain'}).format(new Date())+' · Confidential student record</p>';}
 function printOut(html,title){
-  const area=$('printArea');area.innerHTML=html;
+  const area=$('printArea');area.innerHTML=html+'<div class="rp-sign"><div><img src="signature.png" alt="" onerror="this.remove()"><p><strong>Mustafa Omar</strong><br>Middle School Students\u2019 Supervisor</p></div></div>';
   const old=document.title;document.title=title;try{if(parent&&parent!==window)parent.document.title=title;}catch{}
   document.body.classList.add('print-rep');
   const done=()=>{document.body.classList.remove('print-rep');area.innerHTML='';document.title=old;};
   addEventListener('afterprint',done,{once:true});
-  window.print();
+  const imgs=[...area.querySelectorAll('img')].filter(i=>!i.complete);
+  Promise.race([Promise.all(imgs.map(i=>new Promise(r=>{i.onload=i.onerror=r;}))),new Promise(r=>setTimeout(r,2000))]).then(()=>window.print());
 }
 const ownRows=key=>records.filter(r=>searchText(fullName(r.name))===key);
 function printIncident(r){
