@@ -109,6 +109,8 @@ body.embedded .hero{margin-top:0}
 @media print{body.print-range header,body.print-range .filters,body.print-range #analytics-panel,body.print-range .sheet,body.print-range #profile,body.print-range .range-tools,body.print-range #message{display:none!important}body.print-range .range-grid{max-height:none;overflow:visible}body.print-range .rangepanel{border:0;padding:0}}
 
 .print-head{display:none}
+.print-sign{display:none}
+@media print{body.print-range .rangepanel .print-sign,body.print-analytics #analytics-panel .print-sign{display:flex}.print-sign{justify-content:flex-end;margin:22px 0 0;break-inside:avoid;page-break-inside:avoid}.print-sign>div{min-width:210px;text-align:center}.print-sign img{display:block;height:58px;max-width:200px;margin:0 auto -6px;object-fit:contain}.print-sign p{margin:0;border-top:1px solid #6b7c74;padding-top:4px;font-size:12px;color:#10261f}}
 #analytics-pdf{background:#fff;border-color:#126251;color:#126251;font-weight:600}#analytics-pdf:hover{background:#e9f5ee}
 @media print{
  @page{size:A4 portrait;margin:11mm}
@@ -124,7 +126,7 @@ body.embedded .hero{margin-top:0}
  body.print-analytics .chartcard{margin-top:10px;padding:12px}
  body.print-analytics .viz-pair{grid-template-columns:1fr 1fr!important}
 }
-</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=28"></script>
+</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=30"></script>
 </head>
 <body>
 <header><div class="wrap top hero">
@@ -204,6 +206,7 @@ body.embedded .hero{margin-top:0}
     </div>
     <div id="range-sum" class="range-sum"></div>
     <div id="range-grid" class="grid range-grid"><table><thead id="range-head"></thead><tbody id="range-body"></tbody><tfoot id="range-foot"></tfoot></table></div>
+    <div class="print-sign" aria-hidden="true"><div><img src="signature.png" alt="" onerror="this.remove()"><p><strong>Mustafa Omar</strong><br>Middle School Students’ Supervisor</p></div></div>
   </section>
   <section id="analytics-panel" class="analytics" aria-labelledby="analytics-title" hidden>
     <div class="print-head"><strong>Hawar International School</strong> · Middle School Boys Section<br><span id="print-date"></span></div>
@@ -218,6 +221,7 @@ body.embedded .hero{margin-top:0}
     <section class="chartcard"><h3>By section</h3><div id="section-chart"></div></section>
     <section class="chartcard"><div class="heading"><h3>Attendance trend</h3><label>Group by<select id="trend-period"><option value="month">Month · school year</option><option value="day">Day · selected month</option></select></label></div><div id="trend-chart"></div></section>
     <p class="chart-note">Attendance includes on-time and late arrivals. Absence includes unexcused, excused and medical absences. Rates use recognized records. Coverage uses elapsed school days and the imported roster. The Status filter only changes the sheet rows.</p>
+    <div class="print-sign" aria-hidden="true"><div><img src="signature.png" alt="" onerror="this.remove()"><p><strong>Mustafa Omar</strong><br>Middle School Students’ Supervisor</p></div></div>
   </section>
   <section id="profile" class="profile" hidden aria-labelledby="profile-title">
     <div class="heading"><h2 id="profile-title"></h2><button id="move-student" type="button">⇄ Move to another section</button><button id="letter-tardy" type="button">✉ Tardiness letter</button><button id="letter-pledge" type="button">📱 Mobile phone pledge</button><button id="close-profile">Close summary</button></div>
