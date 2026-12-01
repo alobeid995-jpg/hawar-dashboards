@@ -32,7 +32,7 @@ const GRADES='6B 6M 6S 6Y 6G 6R 7B 7M 7S 7Y 7G 7R 8B 8M 8S 8Y 8G 8R 8L 9B 9M 9S 
 const SUBJECTS=['A.S.S','Arabic','Art','English','Global','ICT','Islamic','Life Skills','Math','PE','Sci.'];
 const REASONS=['Medical Certificate','Illness - No Medical Report','Hospitalization','Family Emergency','Death in the family','Travel (pre-approved)','School Activity','Official Appointment','No valid reason','Administrative Approval'];
 const CONTACT=['Mother','Father','Guardian'],METHODS=['Phone call','WhatsApp','In-person meeting','Email','Other'],MODELS=['Mainstream','ESU'];
-const q=new URLSearchParams(location.search);const type=['resit','parent','obs','blue'].includes(q.get('t'))?q.get('t'):'',key=q.get('k')||'',stu=(q.get('s')||'').slice(0,120),stuG=(q.get('g')||'').slice(0,6);
+const q=new URLSearchParams(location.search);const type=['resit','parent','obs','blue'].includes(q.get('t'))?q.get('t'):'',key=q.get('k')||'',stu=(q.get('s')||'').slice(0,120);let stuG=(q.get('g')||'').slice(0,6);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bahrain'}).format(new Date());
 const sel=(n,l,req)=>'<select name="'+n+'"'+(req?' required':'')+'><option value="">Select…</option>'+l.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select>';
 const R='<i>*</i>';
@@ -73,6 +73,7 @@ async function showReport(){
   let body;
   if(type==='obs'){
     if(!stu){$('card').innerHTML='<p class="err">This link is incomplete. Please ask the school supervisor for the correct link.</p>';return;}
+    try{await FB.ready;const L=await FB.loadFormLink(key);if(L&&L.type==='obs'&&L.grade)stuG=String(L.grade).slice(0,6);}catch(e){}
     $('sub').textContent='Observation of '+stu+(stuG?' ('+stuG+')':'');
     body='<div class="who"><strong>'+esc(stu)+'</strong>'+(stuG?' <span class="note">· '+esc(stuG)+'</span>':'')+'</div>'+common+
      '<div class="grid2"><label>Date '+R+'<input type="date" name="date" required value="'+today()+'"></label><label>Period '+R+sel('period',PERIODS,true)+'</label></div>'+
