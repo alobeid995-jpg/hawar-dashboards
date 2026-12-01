@@ -124,7 +124,7 @@ body.embedded .hero{margin-top:0}
  body.print-analytics .chartcard{margin-top:10px;padding:12px}
  body.print-analytics .viz-pair{grid-template-columns:1fr 1fr!important}
 }
-</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script>
+</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=28"></script>
 </head>
 <body>
 <header><div class="wrap top hero">
@@ -220,7 +220,7 @@ body.embedded .hero{margin-top:0}
     <p class="chart-note">Attendance includes on-time and late arrivals. Absence includes unexcused, excused and medical absences. Rates use recognized records. Coverage uses elapsed school days and the imported roster. The Status filter only changes the sheet rows.</p>
   </section>
   <section id="profile" class="profile" hidden aria-labelledby="profile-title">
-    <div class="heading"><h2 id="profile-title"></h2><button id="move-student" type="button">⇄ Move to another section</button><button id="close-profile">Close summary</button></div>
+    <div class="heading"><h2 id="profile-title"></h2><button id="move-student" type="button">⇄ Move to another section</button><button id="letter-tardy" type="button">✉ Tardiness letter</button><button id="letter-pledge" type="button">📱 Mobile phone pledge</button><button id="close-profile">Close summary</button></div>
     <div class="profile-tools">
       <label>Period<select id="period"><option value="month">Selected month</option><option value="year">School year</option></select></label>
       <label>Show dates for<select id="history-status"></select></label>
@@ -1044,6 +1044,8 @@ el('move-student').onclick=()=>{
  el('move-dialog').showModal();el('move-to').focus();
 };
 el('move-cancel').onclick=()=>el('move-dialog').close();
+for(const [id,kind] of [['letter-tardy','tardiness'],['letter-pledge','pledge']])el(id).onclick=()=>{
+ const s=roster(month).find(x=>x.id===profileId);if(s)HawarLetters.open(kind,{name:s.name,grade:s.group});};
 el('move-form').onsubmit=async e=>{
  e.preventDefault();const student=moving;if(!student)return;
  const to=el('move-to').value.trim().toUpperCase().replace(/\s+/g,''),date=el('move-date').value,m0=date.slice(0,7),res=el('move-result');
