@@ -100,7 +100,7 @@ const Viz=(()=>{
  return {pie,bars,PAL,esc};
 })();
 </script>
-<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script>
+<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -134,18 +134,18 @@ const bars=(list,f,name,color)=>{const e=countBy(list,f).slice(0,10);return Viz.
 const monthBars=(list,name)=>{const m={};list.forEach(r=>{const k=(r.date||'').slice(0,7);if(k)m[k]=(m[k]||0)+1;});const ks=Object.keys(m).sort();return Viz.bars(ks.map(k=>new Intl.DateTimeFormat('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'}).format(new Date(k+'-01'))),[{name,color:'#126251',values:ks.map(k=>m[k])}]);};
 function filtered(){
   const q=norm(filter.q).split(' ').filter(Boolean);
-  return items().filter(r=>(!filter.grade||r.grade===filter.grade)&&(!filter.extra||(tab==='resit'?r.approval===filter.extra:r.contact===filter.extra))&&(!q.length||q.every(w=>norm(r.student).includes(w)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return items().filter(r=>(!filter.grade||HClass.key(r.grade)===filter.grade)&&(!filter.extra||(tab==='resit'?r.approval===filter.extra:r.contact===filter.extra))&&(!q.length||q.every(w=>norm(r.student).includes(w)))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 }
 function draw(){
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   const L=items(),c=CFG[tab];
   $('addBtn').textContent=tab==='resit'?'＋ Add re-sit request':'＋ Add parent contact';
-  const rows=filtered(),grades=[...new Set(L.map(r=>r.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+  const rows=filtered(),grades=HClass.options(L.map(r=>r.grade),roster);
   let cards,charts;
   if(tab==='resit'){
     const p=L.filter(r=>r.approval==='Pending'||!r.approval).length,a=L.filter(r=>r.approval==='Approved').length,x=L.filter(r=>r.approval==='Rejected').length,mk=L.filter(r=>r.makeup==='Yes').length;
     cards=[['Total requests',L.length],['New from form',L.filter(isNew).length],['Pending',p],['Approved',a],['Rejected',x],['Make-up exams',mk]];
-    charts=[['Approval status',pie(L.map(r=>({...r,approval:r.approval||'Pending'})),r=>r.approval,'requests')],['By subject',bars(L,r=>r.subject,'Requests')],['Reasons of absence',pie(L,r=>r.reason||'Not set yet','requests')],['By class',bars(L,r=>r.grade,'Requests','#3f7fb8')],['Requests per month',monthBars(L,'Requests')],['Make-up exam given?',pie(L,r=>r.makeup||'No','requests')]];
+    charts=[['Approval status',pie(L.map(r=>({...r,approval:r.approval||'Pending'})),r=>r.approval,'requests')],['By subject',bars(L,r=>r.subject,'Requests')],['Reasons of absence',pie(L,r=>r.reason||'Not set yet','requests')],['By class',bars(L,r=>HClass.key(r.grade),'Requests','#3f7fb8')],['Requests per month',monthBars(L,'Requests')],['Make-up exam given?',pie(L,r=>r.makeup||'No','requests')]];
   }else{
     const st=new Set(L.map(r=>norm(r.student)));
     cards=[['Total contacts',L.length],['New from form',L.filter(isNew).length],['Students contacted',st.size],['Teachers involved',new Set(L.map(r=>r.teacher).filter(Boolean)).size],['This month',L.filter(r=>(r.date||'').slice(0,7)===today().slice(0,7)).length]];

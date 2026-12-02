@@ -14,7 +14,7 @@ html.embed header{height:56px}
 .charts .panel .viz-pie{margin:14px 0 6px}.charts .panel.wide{grid-column:1/-1}.charts .panel .viz-pie svg{width:164px;height:164px}
 .charts .panel .bar-row:first-of-type{margin-top:18px}
 @media(max-width:760px){html.embed aside{padding:6px 12px}}
-</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=30"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
+</style><script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script><script src="letters.js?v=31"></script><style>.namebox{position:relative}.suggest{position:absolute;left:0;width:max(100%,380px);max-width:86vw;top:100%;z-index:30;background:#fff;border:1px solid var(--line,#cfe3d6);border-radius:12px;box-shadow:0 10px 28px rgba(16,47,42,.18);max-height:320px;overflow:auto;margin-top:4px}.sg-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid #eef3f0;border-radius:0;background:#fff;padding:10px 12px;min-height:0;cursor:pointer}.sg-item:hover,.sg-item:focus{background:#eaf5ef}.sg-item strong{flex:1;white-space:normal;text-align:left;font-size:.92rem;color:#102f2a}.sg-item .muted,.sg-item .pill{white-space:nowrap;flex:none}.sg-empty{padding:12px;color:#5b6b64}.selbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#eaf5ef;border-radius:12px;padding:10px 14px;margin:0 0 10px}.selbar strong{font-size:1.05rem}.selbar button{margin-left:auto}</style></head><body>
 <aside><div class="brand"><span class="logo" aria-hidden="true">✓</span><div><strong>Hawar International School</strong><small>Middle School Student Affairs</small></div></div><nav aria-label="Dashboard navigation"><button data-tab="home">Overview</button><button data-tab="log">Incident Log</button><button data-tab="week">Weekly Summary</button></nav><small class="local">Edits and imports are saved to the shared database.</small></aside>
 <div class="shell"><header><span>Behavior and Discipline Dashboard</span><button id="importOpen">Import Excel</button></header><main><div id="content" aria-busy="true">Loading incident records…</div></main></div>
 <style>
@@ -852,6 +852,10 @@ function save(next, mode=source, catalog=workbookOptions) {
   workbookOptions=catalog;records=next;source=mode;
   FB.persistDiscipline(prev,next,mode,catalog).catch(e=>notify('Could not save to the database ('+(e.code||e.message)+'). Your change may not be shared.'));
 }
+if(window.HawarLetters)HawarLetters.store={
+  async list(){return records.map(r=>({name:displayName(r.name),date:r.date,action:r.action,grade:r.grade}));},
+  async add(rec){save([...records,rec]);try{draw();}catch{}}
+};
 function notify(message) {
   $('toast').textContent=message;
   $('toast').hidden=false;
@@ -865,7 +869,7 @@ const hasUnlinkedRecords = () => records.some(record=>
 function matching() {
   const words=searchText(filter.query).split(' ').filter(Boolean);
   return records.filter(r=>(!filter.month || r.date?.slice(0,7)===filter.month) &&
-    (!filter.grade || r.grade===filter.grade) && (!filter.violation || translate(r.violation)===filter.violation) &&
+    (!filter.grade || HClass.key(r.grade)===filter.grade) && (!filter.violation || translate(r.violation)===filter.violation) &&
     (!filter.action || translate(r.action)===filter.action) &&
     (!filter.quality || needsData(r).length) &&
     (!words.length || [fullName(r.name),fullName(r.involved)].some(name=>{
@@ -881,7 +885,7 @@ function filters() {
   const months=[...new Set(records.map(r=>r.date?.slice(0,7)).filter(Boolean))].sort().reverse();
   return '<section class="panel filters" aria-label="Filter incident records"><div class="controls">'+
     '<label class="namebox">Search by Name<input type="search" id="nameSearch" autocomplete="off" placeholder="Type 3 letters of the name" value="'+esc(nameDraft)+'"><div id="nameSuggest" class="suggest" hidden></div></label>'+
-    dropdown('Month','month',months.map(m=>[m,m]))+dropdown('Section','grade',list('grade'))+
+    dropdown('Month','month',months.map(m=>[m,m]))+dropdown('Section','grade',HClass.options(records.map(r=>r.grade),rosterList).map(g=>[g,g]))+
     dropdown('Infraction','violation',list('violation',true))+dropdown('Action','action',actions)+
     dropdown('Data Quality','quality',[['missing','Missing Information']])+
     (tab==='log'?'<label>Sort Order<select data-filter="sort">'+options([['desc','Newest First'],['asc','Oldest First']],filter.sort)+'</select></label>':'')+
@@ -921,7 +925,7 @@ function overview() {
   return '<div class="metrics">'+tiles.map(([icon,label,value,cls])=>'<article class="metric"><span class="tile-icon '+cls+'" aria-hidden="true">'+icon+'</span><div><strong>'+n.format(value)+'</strong><small>'+label+'</small></div></article>').join('')+'</div>'+
     '<section class="charts" aria-label="Incident breakdown">'+chart('Incidents by Infraction',counts(rows,r=>translate(r.violation)))+
     chart('Incidents by School Action',counts(rows,r=>translate(r.action),[disciplineCommittee]))+
-    chart('Incidents by Grade',counts(rows,r=>/^[678]/.test(r.grade)?'Grade '+n.format(r.grade[0]):'Unspecified'))+
+    chart('Incidents by Grade',counts(rows,r=>/^[678]/.test(HClass.key(r.grade))?'Grade '+n.format(HClass.key(r.grade)[0]):'Unspecified'))+
     chart('Incidents by Location',counts(rows,r=>translate(r.place)))+monthChart(rows)+'</section>';
 }
 function table() {
