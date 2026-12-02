@@ -126,7 +126,7 @@ body.embedded .hero{margin-top:0}
  body.print-analytics .chartcard{margin-top:10px;padding:12px}
  body.print-analytics .viz-pair{grid-template-columns:1fr 1fr!important}
 }
-</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="letters.js?v=30"></script>
+</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script><script src="letters.js?v=31"></script>
 </head>
 <body>
 <header><div class="wrap top hero">
@@ -1008,7 +1008,7 @@ function rostersAfterMove(id,to,m0){
 async function moveEverywhere(student,from,to){
  const K=moveKey(student.name);
  const twin=Object.values(state.rosters).some(r=>Object.values(r).some(s=>s.id!==student.id&&moveKey(s.name)===K));
- const hit=(name,grade)=>moveKey(name)===K&&grade!==to&&(!twin||grade===from);
+ const kg=g=>HClass.key(g),hit=(name,grade)=>moveKey(name)===K&&kg(grade)!==kg(to)&&(!twin||kg(grade)===kg(from));
  const out=[],run=async(label,job)=>{try{out.push(label+': '+(await job()));}catch(e){out.push(label+': not updated ('+(/permission/.test(e.code||'')?'no access':(e.code||e.message))+')');}};
  const n=x=>x+' record'+(x===1?'':'s')+' moved';
  await run('Behavior & Discipline',async()=>{
@@ -1031,7 +1031,7 @@ async function moveEverywhere(student,from,to){
   for(const l of await listenOnce(FB.listenFormLinks)){
    if(l.type==='obs'&&hit(l.student,l.grade)){await FB.updateFormLink(l.key,{grade:to});c++;}
    if(l.type==='blue'&&l.roster){const r=structuredClone(l.roster);let name=null;
-    for(const g of Object.keys(r)){if(g===to||(twin&&g!==from))continue;const i=r[g].findIndex(x=>moveKey(x)===K);if(i>=0){name=r[g][i];r[g].splice(i,1);if(!r[g].length)delete r[g];}}
+    for(const g of Object.keys(r)){if(kg(g)===kg(to)||(twin&&kg(g)!==kg(from)))continue;const i=r[g].findIndex(x=>moveKey(x)===K);if(i>=0){name=r[g][i];r[g].splice(i,1);if(!r[g].length)delete r[g];}}
     if(name){(r[to]=r[to]||[]).push(name);r[to].sort();await FB.updateFormLink(l.key,{roster:r});c++;}}
   }return c+' link'+(c===1?'':'s')+' updated';});
  return out;

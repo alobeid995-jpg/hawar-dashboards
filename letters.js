@@ -5,8 +5,8 @@
 'use strict';
 const SUP={name:'Mustafa Omar',title:'Middle School Students’ Supervisor'};
 const KINDS={
-  tardiness:{file:'templates/MS_Tardiness.docx',label:'Tardiness letter',out:'Tardiness_Letter'},
-  pledge:{file:'templates/Mobile_Pledge.docx',label:'Mobile phone pledge',out:'Mobile_Phone_Pledge'}
+  tardiness:{file:'templates/MS_Tardiness.docx',label:'Tardiness letter',out:'Tardiness_Letter',violation:'Late to school',action:'Tardiness letter issued'},
+  pledge:{file:'templates/Mobile_Pledge.docx',label:'Mobile phone pledge',out:'Mobile_Phone_Pledge',violation:'Mobile phone in school',action:'Mobile phone pledge issued'}
 };
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RF='<w:rFonts w:ascii="Times New Roman" w:eastAsia="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>';
@@ -78,6 +78,27 @@ async function generate(kind,name,grade,iso){
   document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
   return !!sig;
 }
+/* The student's file = the Behavior & Discipline incident log. Pages can replace `store` (the Behavior page does). */
+const nk=v=>String(v??'').normalize('NFKD').toLocaleLowerCase().replace(/[\p{M}\u0640]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const store={
+  async list(){
+    const d=await FB.loadDiscipline(),codes=(d.catalog&&d.catalog.namesByCode)||{};
+    const real=v=>{v=String(v??'');return /^(?:\u0637\u0627\u0644\u0628|Student) \d+$/.test(v)?(codes[v.replace(/^Student /,'\u0637\u0627\u0644\u0628 ')]||''):v;};
+    return d.records.map(r=>({name:real(r.name),date:r.date,action:r.action,grade:r.grade}));
+  },
+  async add(rec){
+    const d=await FB.loadDiscipline();
+    await FB.persistDiscipline(d.records,[...d.records,rec],d.source,d.catalog);
+  }
+};
+const mineOf=(list,K,name)=>list.filter(r=>r.action===K.action&&nk(r.name)===nk(name));
+/* Writes one incident for this student. Never twice for the same type on the same day. */
+async function recordIssued(kind,name,grade,iso){
+  const K=KINDS[kind],list=await window.HawarLetters.store.list(),mine=mineOf(list,K,name);
+  if(mine.some(r=>r.date===iso))return {already:true,count:mine.length};
+  await window.HawarLetters.store.add({id:crypto.randomUUID(),name,grade,date:iso,violation:K.violation,action:K.action,reporter:'Administrator',details:'Recorded automatically when the '+K.label.toLowerCase()+' was generated.'});
+  return {already:false,count:mine.length+1};
+}
 let dlg=null;
 function open(kind,student){
   const K=KINDS[kind];if(!K||!student)return;
@@ -91,19 +112,37 @@ function open(kind,student){
    '<label style="'+f+'">Student name<input id="lt-name" required style="'+i+'" value="'+esc(student.name)+'"></label>'+
    '<label style="'+f+'">Class<input id="lt-grade" required maxlength="10" style="'+i+'" value="'+esc(student.grade||'')+'"></label>'+
    (kind==='pledge'?'<label style="'+f+'">Date<input id="lt-date" type="date" required style="'+i+'" value="'+todayIso()+'"></label>':'')+
+   '<p id="lt-count" style="margin:.6rem 0 .2rem;font-weight:600;color:#10261f">Checking the student file…</p>'+
+   '<label style="display:flex;gap:.5rem;align-items:flex-start;font-weight:400;margin:.2rem 0"><input id="lt-rec" type="checkbox" checked style="width:auto;margin-top:.25rem"><span>Record in the student\u2019s file (Behavior &amp; Discipline log)</span></label>'+
    '<p id="lt-msg" role="status" style="min-height:1.2em;color:#126251;margin:.4rem 0"></p>'+
    '<div style="display:flex;justify-content:flex-end;gap:.5rem"><button type="button" id="lt-cancel">Close</button><button id="lt-go" style="background:#126251;color:#fff;border:1px solid #126251;border-radius:8px;padding:.5rem .9rem">Download Word file</button></div></form>';
   const q=id=>dlg.querySelector('#'+id);
   q('lt-cancel').onclick=()=>dlg.close();
+  const showCount=async()=>{
+    const c=q('lt-count');
+    try{const list=await window.HawarLetters.store.list(),mine=mineOf(list,K,q('lt-name').value.trim()||student.name);
+      const last=mine.map(r=>r.date).filter(Boolean).sort().at(-1);
+      c.textContent=mine.length?'On file: '+mine.length+' '+K.label.toLowerCase()+(mine.length===1?'':'s')+(last?' (last: '+last.split('-').reverse().join('/')+')':''):'No '+K.label.toLowerCase()+' on file yet.';}
+    catch(x){c.textContent='Could not check the student file ('+(x.code||x.message||'no access')+').';}
+  };
+  showCount();q('lt-name').onchange=showCount;
   q('lt-form').onsubmit=async e=>{
     e.preventDefault();q('lt-go').disabled=true;q('lt-msg').style.color='#126251';q('lt-msg').textContent='Preparing…';
-    try{const signed=await generate(kind,q('lt-name').value.trim(),q('lt-grade').value.trim().toUpperCase(),kind==='pledge'?q('lt-date').value:null);
-      q('lt-msg').textContent='Downloaded.'+(signed?' Supervisor signature included.':'');}
+    try{const nm=q('lt-name').value.trim(),gr=(window.HClass?HClass.key(q('lt-grade').value):q('lt-grade').value.trim().toUpperCase()),iso=kind==='pledge'?q('lt-date').value:todayIso();
+      const signed=await generate(kind,nm,gr,kind==='pledge'?iso:null);
+      let msg='Downloaded.'+(signed?' Supervisor signature included.':'');
+      if(q('lt-rec').checked){
+        try{const r=await recordIssued(kind,nm,gr,iso);
+          msg+=r.already?' Already recorded today \u2014 total '+r.count+'.':' Recorded: this is '+K.label.toLowerCase()+' no. '+r.count+' for this student.';
+          q('lt-rec').checked=false;q('lt-rec').disabled=true;showCount();}
+        catch(x){q('lt-msg').style.color='#a12b2b';msg+=' But it could not be recorded in the student\u2019s file ('+(x.code||x.message||x)+').';}
+      }
+      q('lt-msg').textContent=msg;}
     catch(x){q('lt-msg').style.color='#a12b2b';q('lt-msg').textContent='Could not create the file: '+(x.message||x);}
     finally{q('lt-go').disabled=false;}
   };
   dlg.showModal();
 }
-if(typeof window!=="undefined")window.HawarLetters={open,build,SUP};
+if(typeof window!=="undefined")window.HawarLetters={open,build,SUP,store};
 if(typeof module!=='undefined')module.exports={build};
 })();

@@ -109,7 +109,7 @@ const Viz=(()=>{
  return {pie,bars,PAL,esc};
 })();
 </script>
-<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script>
+<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -202,10 +202,10 @@ function drawBlue(){
   const mth=blue.filter(r=>(r.date||'').slice(0,7)===today().slice(0,7)).length;
   const cards=[['Need supervisor',flagged.length],['Being monitored',mon.length],['Reports (all time)',blue.length],['This month',mth],['Cases closed',closedGroups]];
   const q=norm(fil.q).split(' ').filter(Boolean);
-  let rows=cases.filter(c=>(fil.status==='all'||(fil.status==='active'?c.status!=='Closed':c.status===fil.status))&&(!fil.grade||c.grade===fil.grade)&&(!q.length||q.every(w=>c.key.includes(w))));
+  let rows=cases.filter(c=>(fil.status==='all'||(fil.status==='active'?c.status!=='Closed':c.status===fil.status))&&(!fil.grade||HClass.key(c.grade)===fil.grade)&&(!q.length||q.every(w=>c.key.includes(w))));
   rows.sort((a,b)=>(b.flag-a.flag)||(b.isNew-a.isNew)||b.last.localeCompare(a.last));
-  const grades=[...new Set(cases.map(c=>c.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
-  const ch=blue.length?'<div class="charts">'+[['Violation number',pie(blue.map(r=>({...r,v:ORD[r._v||r.vno]||'1st'})),r=>r.v,'reports')],['By class',bars(blue,r=>r.grade,'Reports','#3f7fb8')],['By teacher',bars(blue,r=>r.teacher,'Reports','#3f7fb8')],['By period',bars(blue,r=>r.period?'P'+r.period:'','Reports','#b4561b')],['Reports per month',monthBars(blue,'Reports')]].map(([t,h])=>'<div class="panel"><h3>'+t+'</h3>'+h+'</div>').join('')+'</div>':'';
+  const grades=HClass.options(cases.map(c=>c.grade),roster);
+  const ch=blue.length?'<div class="charts">'+[['Violation number',pie(blue.map(r=>({...r,v:ORD[r._v||r.vno]||'1st'})),r=>r.v,'reports')],['By class',bars(blue,r=>HClass.key(r.grade),'Reports','#3f7fb8')],['By teacher',bars(blue,r=>r.teacher,'Reports','#3f7fb8')],['By period',bars(blue,r=>r.period?'P'+r.period:'','Reports','#b4561b')],['Reports per month',monthBars(blue,'Reports')]].map(([t,h])=>'<div class="panel"><h3>'+t+'</h3>'+h+'</div>').join('')+'</div>':'';
   $('main').innerHTML=(flagged.length?'<div class="alertbox"><strong>⚠ '+flagged.length+' student'+(flagged.length===1?'':'s')+' need'+(flagged.length===1?'s':'')+' the supervisor\'s action</strong><div>'+flagged.map(c=>'<button data-case="'+esc(c.key)+'">'+esc(c.name)+' · '+esc(c.teacher)+' · '+c.open.length+' report'+(c.open.length===1?'':'s')+' · 3rd violation</button>').join('')+'</div></div>':'')+
    '<div class="cards">'+cards.map(([l,v])=>'<div class="card"><span>'+l+'</span><strong>'+nf.format(v)+'</strong></div>').join('')+'</div>'+ch+
    '<section class="panel" style="margin-top:14px"><div class="filters"><label>Search by student<input id="fq" type="search" value="'+esc(fil.q)+'" placeholder="Type part of the name"></label>'+
