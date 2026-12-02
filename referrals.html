@@ -107,7 +107,7 @@ const Viz=(()=>{
  return {pie,bars,PAL,esc};
 })();
 </script>
-<script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script>
+<script>if(window.top!==window.self)document.documentElement.classList.add('embed')</script><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=32"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -192,7 +192,7 @@ function sg(){
   box.innerHTML=res.map((s,i)=>'<button type="button" class="sg" data-i="'+i+'"><b>'+esc(s.name)+'</b><span class="muted">'+esc(s.group||'')+'</span></button>').join('');box._l=res;box.hidden=false;
 }
 $('nName').addEventListener('input',sg);
-$('nSuggest').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;const s=$('nSuggest')._l[+b.dataset.i];$('nName').value=s.name;const f=$('newForm').elements.grade;if(s.group)f.value=s.group;$('nSuggest').hidden=true;});
+$('nSuggest').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;const s=$('nSuggest')._l[+b.dataset.i];$('nName').value=s.name;const fe=$('newForm').elements;if(s.group)HClass.pick(fe.grade,s.group,true);HClass.pick(fe.model,HClass.latestModel(list,r=>r.name,r=>r.model,r=>r.date,s.name)||HClass.DEFAULT_MODEL,false);$('nSuggest').hidden=true;});
 $('newBtn').onclick=()=>{$('newForm').reset();$('newForm').elements.date.value=today();$('newErr').textContent='';$('editor').showModal();};
 $('newForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target.elements;$('newSave').disabled=true;$('newErr').textContent='';
