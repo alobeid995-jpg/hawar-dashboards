@@ -109,7 +109,7 @@ const Viz=(()=>{
  return {pie,bars,PAL,esc};
 })();
 </script>
-<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script>
+<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=32"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -281,7 +281,7 @@ function openAdd(pre){
    '<p class="muted small" style="margin:0">The violation number is set automatically (1st, 2nd, 3rd) from this teacher\'s open reports on this student.</p><label>What happened<textarea name="description" required maxlength="1500"></textarea></label>'+
    '<p id="fErr" style="color:#9a2630;margin:0"></p><div class="actions"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary" id="fSave">Save</button></div>';
   $('dlg').showModal();$('fCancel').onclick=()=>$('dlg').close();
-  attachSuggest($('fStu'),$('form').querySelector('.suggest'),s=>{if(s.group){const g=$('form').elements.grade;if([...g.options].some(o=>o.value===s.group))g.value=s.group;}});
+  attachSuggest($('fStu'),$('form').querySelector('.suggest'),s=>{if(s.group)HClass.pick($('form').elements.grade,s.group,true);});
   $('form').onsubmit=async e=>{
     e.preventDefault();const f=new FormData(e.target),rec={source:'admin',reviewed:true};
     for(const [k,v] of f.entries())rec[k]=String(v).trim();rec.student=rec.student.toUpperCase();

@@ -100,7 +100,7 @@ const Viz=(()=>{
  return {pie,bars,PAL,esc};
 })();
 </script>
-<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=31"></script>
+<script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=32"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -210,7 +210,7 @@ function openForm(rec){
     if(!res.length){box.hidden=true;return;}
     box.innerHTML=res.map((s,i)=>'<button type="button" class="sg" data-i="'+i+'"><b>'+esc(s.name)+'</b><span class="muted">'+esc(s.group||'')+'</span></button>').join('');box._l=res;box.hidden=false;
   });
-  $('fSug').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;const s=$('fSug')._l[+b.dataset.i];$('fStu').value=s.name;if(s.group){const g=$('form').elements.grade;if([...g.options].some(o=>o.value===s.group))g.value=s.group;}$('fSug').hidden=true;});
+  $('fSug').addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;const s=$('fSug')._l[+b.dataset.i];$('fStu').value=s.name;const fe=$('form').elements;if(s.group)HClass.pick(fe.grade,s.group,true);if(fe.model)HClass.pick(fe.model,HClass.latestModel(items(),r=>r.student,r=>r.model,r=>r.date,s.name)||HClass.DEFAULT_MODEL,false);$('fSug').hidden=true;});
 }
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();const f=new FormData(e.target),rec={...(editing||{}),type:editing?editing.type:tab};

@@ -17,5 +17,26 @@ function options(values,roster){
   (roster||[]).forEach(r=>{const k=key(r&&(r.group??r.grade));if(k)s.add(k);});
   return [...s].sort(natural);
 }
-window.HClass={key,level,options,OFFICIAL};
+/* Same student, however the name is spelled/cased. */
+const nameKey=v=>String(v??'').normalize('NFKD').toLocaleLowerCase().replace(/[\p{M}\u0640]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+/* The teaching model the school last recorded for this student (null if never recorded). Mainstream is the school default. */
+const DEFAULT_MODEL='Mainstream';
+function latestModel(list,nameOf,modelOf,dateOf,name){
+  const k=nameKey(name);if(!k)return null;
+  let best=null,bd='';
+  for(const r of list||[]){
+    const m=modelOf(r);if(!m||nameKey(nameOf(r))!==k)continue;
+    const d=String(dateOf(r)||'');if(!best||d>=bd){best=m;bd=d;}
+  }
+  return best;
+}
+/* Select the option that matches (adds it if the list does not have it). Classes match by normalised spelling. */
+function pick(sel,val,isClass){
+  if(!sel||!val)return;
+  const want=isClass?key(val):val;
+  let o=[...sel.options].find(o=>o.value===want);
+  if(!o){o=new Option(want,want);sel.add(o);}
+  sel.value=o.value;
+}
+window.HClass={key,level,options,OFFICIAL,nameKey,latestModel,pick,DEFAULT_MODEL};
 })();
