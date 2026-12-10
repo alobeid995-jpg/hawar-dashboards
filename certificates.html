@@ -53,9 +53,8 @@ button.primary{background:var(--green);color:#fff;border-color:var(--green)}butt
 <div class="hint" id="bodyHint">The wording follows the boxes above. If you edit it by hand, changing a box above writes it again.</div>
 <label>Supervisor name<input type="text" id="fSup"></label>
 <label>Supervisor title<input type="text" id="fSupRole" value="Student Supervisor"></label>
-<label>Principal name (optional)<input type="text" id="fPrin" placeholder="Leave empty to show School Principal"></label>
+<label>Principal name (optional)<input type="text" id="fPrin" placeholder="Leave empty to show the title only"></label>
 <label class="chk"><input type="checkbox" id="oSig" checked>Place the supervisor's signature</label>
-<label class="chk"><input type="checkbox" id="oStamp" checked>Show the stamp circle</label>
 <button type="button" class="primary" id="bPrint">Print certificate</button>
 <div class="hint">In the print window you can also choose Save as PDF as the printer. Paper size and margins are already set.</div>
 </form>
@@ -80,18 +79,17 @@ button.primary{background:var(--green);color:#fff;border-color:var(--green)}butt
 <div id="cBody" style="margin-top:12px;max-width:800px;font-weight:600;font-size:21px;line-height:1.4;text-align:center;white-space:pre-line"></div>
 </div>
 <div id="cPillars" style="display:flex;justify-content:center;gap:16px;width:900px;min-height:70px"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;width:900px">
+<div style="display:grid;grid-template-columns:1fr 200px 1fr;align-items:end;width:940px">
 <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
-<div style="position:relative;width:240px;height:38px;border-bottom:1.5px solid #3A4420"><img id="cSig" src="signature.png" alt="" aria-hidden="true" style="position:absolute;left:47px;bottom:-2px;width:146px;height:auto"></div>
+<div style="position:relative;width:290px;height:38px;border-bottom:1.5px solid #3A4420"><img id="cSig" src="signature.png" alt="" aria-hidden="true" style="position:absolute;left:62px;bottom:-9px;width:166px;height:auto;transform:rotate(-17deg);transform-origin:50% 50%"></div>
 <div id="cSup" style="margin-top:8px;font-weight:700;font-size:21px;line-height:1.1"></div>
 <div id="cSupRole" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#5E6741"></div>
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px">
-<div id="cStamp" style="width:84px;height:84px;border:1.5px dashed #B2B996;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#5E6741;line-height:1.3;text-align:center">School<br>Stamp</div>
 <div id="cDate" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:1.5px;color:#5E6741"></div>
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
-<div style="width:240px;height:38px;border-bottom:1.5px solid #3A4420"></div>
+<div style="width:290px;height:38px;border-bottom:1.5px solid #3A4420"></div>
 <div id="cPrinMain" style="margin-top:8px;font-weight:700;font-size:21px;line-height:1.1"></div>
 <div id="cPrinSub" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#5E6741"></div>
 </div>
@@ -136,16 +134,15 @@ function render(){
   $('cSup').textContent=$('fSup').value;
   $('cSupRole').textContent=$('fSupRole').value;
   const p=$('fPrin').value.trim();
-  $('cPrinMain').textContent=p||'School Principal';
-  $('cPrinSub').textContent=p?'School Principal':'Hawar International School';
+  $('cPrinMain').textContent=p||'Middle and High School Principal';
+  $('cPrinSub').textContent=p?'Middle and High School Principal':'Hawar International School';
   $('cSig').style.visibility=$('oSig').checked?'visible':'hidden';
-  $('cStamp').style.visibility=$('oStamp').checked?'visible':'hidden';
   pillars();fitName();
 }
 function rewrite(){$('fBody').value=defaultBody();render();}
 const t=new Date();$('fDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 $('fSup').value=(window.HAWAR_CONFIG&&window.HAWAR_CONFIG.adminName)||'';
-['fName','fType','fDate','fBody','fSup','fSupRole','fPrin','oSig','oStamp'].forEach(i=>$(i).addEventListener('input',render));
+['fName','fType','fDate','fBody','fSup','fSupRole','fPrin','oSig'].forEach(i=>$(i).addEventListener('input',render));
 ['fGender','rExc','rDis','rHelp','rSys'].forEach(i=>$(i).addEventListener('change',rewrite));
 function scaleStage(){const w=$('stage').clientWidth,k=Math.min(1,w/1123);$('scaler').style.transform='scale('+k+')';$('stage').style.height=(794*k)+'px';}
 window.addEventListener('resize',scaleStage);
