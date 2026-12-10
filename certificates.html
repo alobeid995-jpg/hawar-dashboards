@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Certificates</title>
+<style>
+@font-face{font-family:'Cormorant Garamond';font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:700;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Josefin Sans';font-weight:600;src:url(fonts/josefin-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Josefin Sans';font-weight:700;src:url(fonts/josefin-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Pinyon Script';font-weight:400;src:url(fonts/pinyon-script-latin-400-normal.woff2) format('woff2')}
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172d29;background:#f4f7f5;--green:#126251;--dark:#103b33;--line:#dde7e1;--muted:#526962}
+*{box-sizing:border-box}body{margin:0;padding:26px 30px 50px}
+h1{margin:0 0 4px;font-size:26px}.muted{color:var(--muted)}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;margin-top:18px;align-items:start}
+.form{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;display:grid;gap:13px}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+input[type=text],input[type=date],select,textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid #cbdad2;border-radius:9px;width:100%;background:#fff;color:inherit}
+textarea{min-height:130px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #168268;outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0;padding:10px 12px;display:grid;gap:8px}legend{font-weight:600;font-size:14px;padding:0 6px}
+.chk{display:flex;gap:9px;align-items:center;font-weight:500}.chk input{width:18px;height:18px;margin:0}
+button{font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--dark);border:1px solid var(--line);border-radius:9px;padding:11px 16px}
+button.primary{background:var(--green);color:#fff;border-color:var(--green)}button.primary:hover{background:#0e5244}
+.hint{font-size:13px;line-height:1.55;color:var(--muted)}
+#stage{direction:ltr;width:100%;overflow:hidden;border-radius:6px;box-shadow:0 6px 24px rgba(16,59,51,.2);position:relative;background:#FBF8EF}
+#scaler{width:1123px;height:794px;transform-origin:top left;position:relative}
+.cert *{box-sizing:border-box}
+@media(max-width:900px){body{padding:16px 12px 40px}.layout{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 landscape;margin:0}
+ html,body{margin:0;padding:0;background:#fff;height:auto}
+ .ui{display:none!important}.layout{display:block;margin:0}
+ #stage{width:297mm!important;height:210mm!important;overflow:hidden;box-shadow:none;border-radius:0}
+ #scaler{transform:none!important}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head><body>
+<div class="ui"><h1>Certificates</h1><p class="muted">Fill in the form, check the preview, then print. The certificate is A4 landscape.</p></div>
+<div class="layout">
+<form class="form ui" id="f" autocomplete="off" onsubmit="return false">
+<label>Student name<input type="text" id="fName" value="" placeholder="Student full name"></label>
+<label>Certificate type<select id="fType"><option>Appreciation</option><option>Excellence</option><option>Achievement</option></select></label>
+<label>Date<input type="date" id="fDate"></label>
+<label>Student is<select id="fGender"><option value="m">Male (His)</option><option value="f">Female (Her)</option></select></label>
+<fieldset><legend>Recognised for</legend>
+<label class="chk"><input type="checkbox" id="rExc" checked>Academic excellence</label>
+<label class="chk"><input type="checkbox" id="rDis" checked>Discipline and respect for school rules</label>
+<label class="chk"><input type="checkbox" id="rHelp" checked>Helping other students</label>
+<label class="chk"><input type="checkbox" id="rSys" checked>School System Team</label>
+</fieldset>
+<label>Wording<textarea id="fBody"></textarea></label>
+<div class="hint" id="bodyHint">The wording follows the boxes above. If you edit it by hand, changing a box above writes it again.</div>
+<label>Supervisor name<input type="text" id="fSup"></label>
+<label>Supervisor title<input type="text" id="fSupRole" value="Student Supervisor"></label>
+<label>Principal name (optional)<input type="text" id="fPrin" placeholder="Leave empty to show School Principal"></label>
+<label class="chk"><input type="checkbox" id="oSig" checked>Place the supervisor's signature</label>
+<label class="chk"><input type="checkbox" id="oStamp" checked>Show the stamp circle</label>
+<button type="button" class="primary" id="bPrint">Print certificate</button>
+<div class="hint">In the print window you can also choose Save as PDF as the printer. Paper size and margins are already set.</div>
+</form>
+<div id="stage"><div id="scaler"><div class="cert" style="position:relative;width:1123px;height:794px;overflow:hidden;background:#FBF8EF;font-family:'Cormorant Garamond',Georgia,serif;color:#3A4420">
+<img src="hawar-logo.png" alt="" aria-hidden="true" style="position:absolute;left:251px;top:197px;width:620px;height:248px;opacity:0.05">
+<svg aria-hidden="true" width="1123" height="794" viewBox="0 0 1123 794" style="position:absolute;left:0;top:0">
+<rect x="18" y="18" width="1087" height="758" fill="none" stroke="#3A4420" stroke-width="3"/>
+<rect x="28" y="28" width="1067" height="738" fill="none" stroke="#B2B996" stroke-width="1.5"/>
+<rect x="36" y="36" width="1051" height="722" fill="none" stroke="#E8751A" stroke-width="1"/>
+<g fill="#E8751A"><rect x="31" y="31" width="10" height="10" transform="rotate(45 36 36)"/><rect x="1082" y="31" width="10" height="10" transform="rotate(45 1087 36)"/><rect x="31" y="753" width="10" height="10" transform="rotate(45 36 758)"/><rect x="1082" y="753" width="10" height="10" transform="rotate(45 1087 758)"/></g>
+<g fill="none" stroke="#B2B996" stroke-width="2" stroke-linecap="round"><path d="M60 100 Q150 82 250 100"/><path d="M60 110 Q150 92 250 110"/><path d="M60 120 Q150 102 250 120"/><path d="M873 100 Q973 82 1063 100"/><path d="M873 110 Q973 92 1063 110"/><path d="M873 120 Q973 102 1063 120"/></g>
+</svg>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;padding:56px 90px 60px;height:794px;justify-content:space-between">
+<div style="display:flex;flex-direction:column;align-items:center">
+<img src="hawar-logo.png" alt="Hawar International School logo" style="width:200px;height:80px">
+<div id="cTitle" style="margin-top:8px;font-weight:700;font-size:50px;line-height:1.05;letter-spacing:4px;white-space:nowrap;text-transform:uppercase;color:#3A4420;text-align:center">Certificate of Appreciation</div>
+<div style="display:flex;align-items:center;gap:14px;margin-top:10px"><div style="width:150px;height:1.5px;background:#B2B996"></div><div style="width:9px;height:9px;background:#E8751A;transform:rotate(45deg)"></div><div style="width:150px;height:1.5px;background:#B2B996"></div></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center">
+<div style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:#5E6741">This certificate is proudly presented to</div>
+<div id="cNameBox" style="font-family:'Pinyon Script',cursive;font-size:68px;line-height:1.25;color:#D9620F;text-align:center;border-bottom:1.5px solid #B2B996;padding:0 60px 2px;min-width:420px;white-space:nowrap"><span id="cName">&nbsp;</span></div>
+<div id="cBody" style="margin-top:12px;max-width:800px;font-weight:600;font-size:21px;line-height:1.4;text-align:center;white-space:pre-line"></div>
+</div>
+<div id="cPillars" style="display:flex;justify-content:center;gap:16px;width:900px;min-height:70px"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;width:900px">
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="position:relative;width:240px;height:38px;border-bottom:1.5px solid #3A4420"><img id="cSig" src="signature.png" alt="" aria-hidden="true" style="position:absolute;left:47px;bottom:-2px;width:146px;height:auto"></div>
+<div id="cSup" style="margin-top:8px;font-weight:700;font-size:21px;line-height:1.1"></div>
+<div id="cSupRole" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#5E6741"></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px">
+<div id="cStamp" style="width:84px;height:84px;border:1.5px dashed #B2B996;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#5E6741;line-height:1.3;text-align:center">School<br>Stamp</div>
+<div id="cDate" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:1.5px;color:#5E6741"></div>
+</div>
+<div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="width:240px;height:38px;border-bottom:1.5px solid #3A4420"></div>
+<div id="cPrinMain" style="margin-top:8px;font-weight:700;font-size:21px;line-height:1.1"></div>
+<div id="cPrinSub" style="font-family:'Josefin Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:#5E6741"></div>
+</div>
+</div>
+</div></div></div></div>
+</div>
+<script src="config.js?v=26"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const PIL={
+ rExc:{t:'Academic Excellence',phrase:'outstanding academic excellence',svg:'<polygon points="12,3 14.8,9 21,9.7 16.3,14 17.7,20.5 12,17.2 6.3,20.5 7.7,14 3,9.7 9.2,9"/>'},
+ rDis:{t:'Discipline & Respect',phrase:'exemplary commitment to school rules and values',svg:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'},
+ rHelp:{t:'Helping Others',phrase:'generous support of fellow students',svg:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'},
+ rSys:{t:'School System Team',phrase:'dedicated service as a valued member of the School System Team',svg:'<circle cx="12" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M10.5 8.2L7.3 15.6M13.5 8.2l3.2 7.4M8.8 18h6.4"/>'}
+};
+const SVGNS='http://www.w3.org/2000/svg';
+function defaultBody(){
+  const ph=Object.keys(PIL).filter(k=>$(k).checked).map(k=>PIL[k].phrase);
+  const what=!ph.length?'outstanding effort and achievement':ph.length===1?ph[0]:ph.length===2?ph.join(' and '):ph.slice(0,-1).join(', ')+', and '+ph[ph.length-1];
+  const p=$('fGender').value==='f'?'Her':'His';
+  return 'In recognition of '+what+'. '+p+' effort and character are an inspiration to the whole school community.';
+}
+function fmtDate(v){if(!v)return '';return new Date(v+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+function pillars(){
+  const box=$('cPillars');box.textContent='';
+  Object.keys(PIL).filter(k=>$(k).checked).forEach(k=>{
+    const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;width:214px';
+    const c=document.createElement('div');c.style.cssText='width:40px;height:40px;border:1.5px solid #E8751A;border-radius:50%;display:flex;align-items:center;justify-content:center';
+    const s=document.createElementNS(SVGNS,'svg');s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','#3A4420');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linejoin','round');s.setAttribute('stroke-linecap','round');s.setAttribute('aria-hidden','true');
+    s.innerHTML=PIL[k].svg;c.append(s);
+    const l=document.createElement('div');l.style.cssText="font-family:'Josefin Sans',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase";l.textContent=PIL[k].t;
+    d.append(c,l);box.append(d);
+  });
+}
+function fitName(){const el=$('cName'),box=$('cNameBox');let sz=68;box.style.fontSize=sz+'px';while(el.offsetWidth>780&&sz>28){sz-=2;box.style.fontSize=sz+'px';}}
+function render(){
+  $('cTitle').textContent='Certificate of '+$('fType').value;
+  $('cName').textContent=$('fName').value.trim()||' ';
+  $('cDate').textContent=fmtDate($('fDate').value);
+  $('cBody').textContent=$('fBody').value;
+  $('cSup').textContent=$('fSup').value;
+  $('cSupRole').textContent=$('fSupRole').value;
+  const p=$('fPrin').value.trim();
+  $('cPrinMain').textContent=p||'School Principal';
+  $('cPrinSub').textContent=p?'School Principal':'Hawar International School';
+  $('cSig').style.visibility=$('oSig').checked?'visible':'hidden';
+  $('cStamp').style.visibility=$('oStamp').checked?'visible':'hidden';
+  pillars();fitName();
+}
+function rewrite(){$('fBody').value=defaultBody();render();}
+const t=new Date();$('fDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+$('fSup').value=(window.HAWAR_CONFIG&&window.HAWAR_CONFIG.adminName)||'';
+['fName','fType','fDate','fBody','fSup','fSupRole','fPrin','oSig','oStamp'].forEach(i=>$(i).addEventListener('input',render));
+['fGender','rExc','rDis','rHelp','rSys'].forEach(i=>$(i).addEventListener('change',rewrite));
+function scaleStage(){const w=$('stage').clientWidth,k=Math.min(1,w/1123);$('scaler').style.transform='scale('+k+')';$('stage').style.height=(794*k)+'px';}
+window.addEventListener('resize',scaleStage);
+$('bPrint').onclick=async()=>{try{await document.fonts.ready;}catch{}render();window.print();};
+window.addEventListener('beforeprint',()=>{$('stage').style.height='210mm';});
+window.addEventListener('afterprint',scaleStage);
+rewrite();scaleStage();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();scaleStage();});
+</script>
+</body></html>

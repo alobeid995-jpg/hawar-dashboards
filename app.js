@@ -1,9 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAMES={attendance:'Attendance',discipline:'Behavior & Discipline',referrals:'Counselor Referrals',followups:'Follow-Ups',reports:'Student Reports'};
-const ICONS={home:'⌂',attendance:'▦',discipline:'⚑',referrals:'✉',followups:'☑',reports:'✎',admin:'⚙'};
-const BLURB={reports:'Blue Reports (three-stage incident reports with supervisor alerts) and Daily Observation per student, filled by teachers through private links.',followups:'Re-sit and make-up exam approvals plus the parent–teacher contact log, with charts and Excel-ready downloads.',referrals:'Cases referred by the supervisor to the counselor, with feedback, follow-up status and new-case alerts.',attendance:'Daily and monthly attendance sheets, absence reports, Excel exports and charts for every section.',discipline:'Log incidents and school actions, review the incident log, and get weekly summaries with charts.',admin:'Create accounts, choose who can open each dashboard, reset passwords and load starting data.'};
+const NAMES={attendance:'Attendance',discipline:'Behavior & Discipline',referrals:'Counselor Referrals',followups:'Follow-Ups',reports:'Student Reports',certificates:'Certificates'};
+const ICONS={home:'⌂',attendance:'▦',discipline:'⚑',referrals:'✉',followups:'☑',reports:'✎',certificates:'✦',admin:'⚙'};
+const BLURB={certificates:'Fill in a short form and print a ready certificate of appreciation, excellence or achievement for a student, with the school logo and your signature.',reports:'Blue Reports (three-stage incident reports with supervisor alerts) and Daily Observation per student, filled by teachers through private links.',followups:'Re-sit and make-up exam approvals plus the parent–teacher contact log, with charts and Excel-ready downloads.',referrals:'Cases referred by the supervisor to the counselor, with feedback, follow-up status and new-case alerts.',attendance:'Daily and monthly attendance sheets, absence reports, Excel exports and charts for every section.',discipline:'Log incidents and school actions, review the incident log, and get weekly summaries with charts.',admin:'Create accounts, choose who can open each dashboard, reset passwords and load starting data.'};
 if(!window.FB){document.body.innerHTML='<p style="padding:30px;font:16px sans-serif">The sign-in service could not be loaded. Please refresh the page.</p>';throw new Error('FB missing');}
 let me=null,loaded={};
 const errText=e=>{
@@ -31,7 +31,7 @@ $('devSend').onclick=async()=>{const m=$('devMsg'),em=$('devEmail').value.trim()
   finally{$('devSend').disabled=false;}};
 if(FB.devIsLink&&FB.devIsLink()){FB.devFinish(()=>prompt('Confirm your developer email to finish signing in:')).catch(x=>{$('login').hidden=false;$('loginErr').textContent=errText(x);console.error(x);});}
 FB.onAuth.push((user,profile)=>{
-  if(!user){if(refUnsub){refUnsub();refUnsub=null;}if(repUnsub){repUnsub();repUnsub=null;}me=null;loaded={};['attendance','discipline','referrals','followups','reports'].forEach(k=>{const f=$('frame-'+k);f.removeAttribute('src');f.hidden=true;});$('admin').innerHTML='';$('home').innerHTML='';$('app').hidden=true;$('login').hidden=false;return;}
+  if(!user){if(refUnsub){refUnsub();refUnsub=null;}if(repUnsub){repUnsub();repUnsub=null;}me=null;loaded={};['attendance','discipline','referrals','followups','reports','certificates'].forEach(k=>{const f=$('frame-'+k);f.removeAttribute('src');f.hidden=true;});$('admin').innerHTML='';$('home').innerHTML='';$('app').hidden=true;$('login').hidden=false;return;}
   if(!profile||profile.error||!profile.access){
     $('login').hidden=true;$('app').hidden=false;$('tabs').innerHTML='';$('who').textContent=user.email||'';$('role').textContent='';
     ['attendance','discipline','admin'].forEach(n=>{const e=$(n==='admin'?'admin':'frame-'+n);if(e)e.hidden=true;});
@@ -49,6 +49,7 @@ function startApp(){
   const tabs=$('tabs');tabs.innerHTML='';
   const keys=me.access.filter(k=>NAMES[k]);
   const items=[['home','Home'],...keys.map(k=>[k,NAMES[k]])];
+  if(me.admin)items.push(['certificates','Certificates']);
   if(me.admin)items.push(['admin','Manage Users']);
   items.forEach(([k,label])=>{const b=document.createElement('button');b.innerHTML='<span class="ic">'+ICONS[k]+'</span>'+esc(label);b.dataset.tab=k;b.onclick=()=>show(k);tabs.append(b);});
   show('home');
@@ -56,16 +57,16 @@ function startApp(){
 }
 function show(k){
   document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  ['attendance','discipline','referrals','followups','reports'].forEach(n=>{
+  ['attendance','discipline','referrals','followups','reports','certificates'].forEach(n=>{
     const f=$('frame-'+n);f.hidden=k!==n;
-    if(k===n&&!f.getAttribute('src'))f.src=n+'.html?v=32';
+    if(k===n&&!f.getAttribute('src'))f.src=n+'.html?v=33';
   });
   $('admin').hidden=k!=='admin';$('home').hidden=k!=='home';
   if(k==='home')renderHome();
   if(k==='admin')renderAdmin();
 }
 function renderHome(){
-  const keys=me.access.filter(k=>NAMES[k]);if(me.admin)keys.push('admin');
+  const keys=me.access.filter(k=>NAMES[k]);if(me.admin)keys.push('certificates','admin');
   const label=k=>k==='admin'?'Manage Users':NAMES[k];
   let body;
   if(!keys.length)body='<div class="panel"><h3>No dashboards yet</h3><p class="muted">Your account is signed in, but no dashboard has been assigned to you. Please ask the administrator to give you access.</p></div>';
