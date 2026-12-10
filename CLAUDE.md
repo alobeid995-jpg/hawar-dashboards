@@ -18,7 +18,7 @@
 
 - **GitHub Pages** (ملف `.nojekyll`) + **Firebase** (مشروع `hawar-dashboards` على حساب Google الثاني لي، مستقل تمامًا عن موقع Student Island): Email/Password Auth + Firestore.
 - الملفات: `app.js`، `classes.js` (الصفوف)، `letters.js` (مولّد الخطابات)، `fb.bundle.js` + `config.js` (إعدادات Firebase العامة)، `templates/MS_Tardiness.docx` و`MS_Pledge` (قوالب الخطاب والتعهد)، `fonts/` (خطوط الشهادة محلية: Cormorant Garamond وJosefin Sans وPinyon Script) و`hawar-logo.png` (لوجو المدرسة للشهادة).
-- **كل تعديل على JS/CSS يرفع رقم الكاش** (`cache vNN` في رسالة الـ commit، آخر رقم 25) ويحدّث وسم الإصدار في كل الصفحات التي تحمّله، وإلا تبقى النسخة القديمة عند المستخدمين.
+- **كل تعديل على JS/CSS يرفع رقم الكاش** (`cache vNN` في رسالة الـ commit، آخر رقم 35) ويحدّث وسم الإصدار في كل الصفحات التي تحمّله، وإلا تبقى النسخة القديمة عند المستخدمين.
 - قواعد Firestore ينسخها خالد ويضغط Publish في Firebase Console (لا نشر تلقائي) — أعطه الرابط وقل له ماذا يلصق.
 - إيميل الموافقة/الرفض للمعلمين عبر **Apps Script relay** (سكربت خاص على حساب خالد).
 
@@ -58,3 +58,4 @@
 - 2026-12-03 — جلسة مراجعة: إضافة هذا الملف.
 - 2026-12-10 — تبويب الشهادات (Certificates) للمشرف: نموذج + معاينة حيّة + طباعة A4 أفقي بلوجو حوار وتوقيع المشرف وخطوط محلية (cache v33).
 - 2026-12-10 — الشهادات: حذف دائرة الختم، المسمّى «Middle and High School Principal»، وتوقيع المشرف مستقيم أفقيًا (cache v34).
+- 2026-12-10 — الحضور: تحديد جماعي في العرض اليومي (checkbox لكل طالب + تحديد الكل المعروض) وتعليم Absent/Late/Excused/Medical/Present دفعة واحدة بحفظ واحد (cache v35).

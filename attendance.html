@@ -18,6 +18,7 @@
 .daily table{width:100%;table-layout:fixed}
 .daily th,.daily td{padding:.45rem .65rem;height:3rem}
 .daily th:first-child{width:55%}
+.bulk{display:none;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem .8rem;background:#eef4fb;border:1px solid #c9d9ee;border-radius:8px;margin:.5rem 0}.bulk.on{display:flex}.bulk strong{margin-inline-end:.4rem}.bulk button{min-height:2.3rem;padding:.3rem .8rem;border-radius:6px;border:1px solid #9db4d3;background:#fff;cursor:pointer;font-weight:600}.bulk button:disabled{opacity:.45;cursor:default}.bulk button[data-bulk=A]{background:#fde8e8;color:#8a1f1f;border-color:#e3a6a6}.bulk button[data-bulk=L]{background:#fff3d6;color:#7a5200;border-color:#e6c880}.bulk .bulk-done{color:#205b35;font-weight:600}.pick{width:1.15rem;height:1.15rem;margin-inline-end:.55rem;vertical-align:middle;cursor:pointer}
 .daily th:nth-child(2){width:12%}
 .daily td select{position:static;opacity:1;width:100%;max-width:16rem;min-height:2.3rem}
 .daily td select[data-code=P]{background:#e6f5ea;color:#205b35}
@@ -126,7 +127,7 @@ body.embedded .hero{margin-top:0}
  body.print-analytics .chartcard{margin-top:10px;padding:12px}
  body.print-analytics .viz-pair{grid-template-columns:1fr 1fr!important}
 }
-</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=32"></script><script src="letters.js?v=31"></script>
+</style><script src="config.js?v=26"></script><script src="fb.bundle.js?v=26"></script><script src="classes.js?v=35"></script><script src="letters.js?v=35"></script>
 </head>
 <body>
 <header><div class="wrap top hero">
@@ -234,7 +235,8 @@ body.embedded .hero{margin-top:0}
     <p id="history"></p>
   </section>
   <section class="sheet" aria-label="Attendance sheet">
-    <div class="heading sheet-bar"><strong id="row-count"></strong><span id="legend">Choose a status in the row. Click a name for the student summary.</span><button id="first-import" hidden>Import attendance file</button></div>
+    <div class="heading sheet-bar"><strong id="row-count"></strong><span id="legend">Choose a status in the row, or tick several students (daily view) to mark them all at once. Click a name for the student summary.</span><button id="first-import" hidden>Import attendance file</button></div>
+    <div id="bulk" class="bulk" role="group" aria-label="Mark several students at once"><strong id="bulk-count">0 selected</strong><button type="button" id="bulk-all">Select all shown</button><button type="button" id="bulk-clear">Clear</button><span style="flex:1"></span><span>Mark selected as:</span><button type="button" data-bulk="A">Absent</button><button type="button" data-bulk="L">Late</button><button type="button" data-bulk="EX">Excused</button><button type="button" data-bulk="M">Medical</button><button type="button" data-bulk="P">Present</button><span id="bulk-done" class="bulk-done" aria-live="polite"></span></div>
     <div id="grid" class="grid" tabindex="0" aria-label="Scrollable attendance grid">
       <table><thead id="sheet-head"></thead><tbody id="students"></tbody></table>
     </div>
@@ -653,6 +655,37 @@ function applyDefaults(all,columns,now){
  }
  if(marks)save({...state,marks,pending:pend||state.pending});
 }
+const sel=new Set();let selKey='';
+function bulkInfo(){
+ if(!isDaily())return null;
+ const info=day(selectedDate);
+ return info.style==='school'&&selectedDate<=today()?info:null;
+}
+function updateBulk(){
+ const bar=el('bulk'),on=!!bulkInfo();
+ bar.classList.toggle('on',on);
+ const n=sel.size;
+ el('bulk-count').textContent=n+' selected';
+ bar.querySelectorAll('[data-bulk],#bulk-clear').forEach(b=>b.disabled=!n);
+ const boxes=[...document.querySelectorAll('#students .pick')];
+ el('bulk-all').disabled=!boxes.length;
+ const all=document.getElementById('pick-all');
+ if(all){all.checked=boxes.length>0&&boxes.every(b=>b.checked);all.indeterminate=boxes.some(b=>b.checked)&&!all.checked;}
+}
+function applyBulk(code){
+ const d=selectedDate,ids=[...sel];
+ if(!ids.length||!bulkInfo())return;
+ if(!confirm('Mark '+ids.length+(ids.length===1?' student':' students')+' as '+codes[code]+' on '+full.format(new Date(d))+'?'))return;
+ const marks={...state.marks[d]};
+ const pendingForDay={...state.pending[d]};
+ for(const id of ids){marks[id]=code;delete pendingForDay[id];}
+ if(save({...state,marks:{...state.marks,[d]:marks},pending:{...state.pending,[d]:pendingForDay}})){
+  sel.clear();
+  renderSheet();
+  el('bulk-done').textContent='✓ '+ids.length+' marked '+codes[code];
+  setTimeout(()=>{el('bulk-done').textContent='';},6000);
+ }
+}
 function renderSheet(autoSelect=false){
  const all=roster(month);
  applyDefaults(all,activeColumns(),today());
@@ -664,13 +697,19 @@ function renderSheet(autoSelect=false){
  const columns=activeColumns();
  const matches=matchingStudents();
  const visible=visibleStudents(matches,columns,status,now);
+ const bulkKey=month+'|'+selectedDate+'|'+(daily?'d':'m');
+ if(bulkKey!==selKey){sel.clear();selKey=bulkKey;el('bulk-done').textContent='';}
+ {const ok=new Set(visible.map(s=>s.id));for(const id of [...sel])if(!ok.has(id))sel.delete(id);}
+ const canBulk=!!bulkInfo();
  if(autoSelect){
   const exact=matches.filter(s=>normalize(s.name)===search);
   const match=search&&(exact.length===1?exact[0]:matches.length===1?matches[0]:null);
   if(match&&match.id!==lastAutoProfile){profileId=match.id;lastAutoProfile=match.id;}
   else if(!match){profileId=null;lastAutoProfile=null;}
  }
- const head=node('tr');const nameHeader=node('th','Student');nameHeader.scope='col';head.append(nameHeader);
+ const head=node('tr');const nameHeader=node('th');nameHeader.scope='col';
+ if(canBulk){const all=node('input');all.type='checkbox';all.id='pick-all';all.className='pick';all.title='Select / unselect everyone shown';all.setAttribute('aria-label','Select all shown students');all.onchange=()=>{document.querySelectorAll('#students .pick').forEach(b=>{b.checked=all.checked;all.checked?sel.add(b.dataset.id):sel.delete(b.dataset.id);});updateBulk();};nameHeader.append(all);}
+ nameHeader.append(document.createTextNode('Student'));head.append(nameHeader);
  for(const [d,info] of columns){
   const header=node('th');header.scope='col';header.className=info.style;
   header.title=full.format(new Date(d))+' · '+info.label;
@@ -685,6 +724,7 @@ function renderSheet(autoSelect=false){
  for(const student of visible){
   const row=node('tr'), title=node('th'), button=node('button',student.name);title.scope='row';
   button.className='student';button.onclick=()=>{profileId=student.id;renderProfile();el('profile').scrollIntoView({block:'nearest'});};
+  if(canBulk){const cb=node('input');cb.type='checkbox';cb.className='pick';cb.dataset.id=student.id;cb.checked=sel.has(student.id);cb.setAttribute('aria-label','Select '+student.name);cb.onchange=()=>{cb.checked?sel.add(student.id):sel.delete(student.id);updateBulk();};title.append(cb);}
   title.append(button);
   if(!daily)title.append(node('small',student.group));
   row.append(title);
@@ -697,12 +737,16 @@ function renderSheet(autoSelect=false){
  }
  el('students').replaceChildren(fragment);
  el('row-count').textContent=visible.length+' '+(visible.length===1?'student':'students');
+ updateBulk();
  el('first-import').hidden=!!all.length;
  el('legend').hidden=!all.length;
  el('backup').disabled=!Object.keys(state.rosters).length;
  renderRates(matches,columns);
  renderProfile();
 }
+el('bulk-all').onclick=()=>{document.querySelectorAll('#students .pick').forEach(b=>{b.checked=true;sel.add(b.dataset.id);});updateBulk();};
+el('bulk-clear').onclick=()=>{sel.clear();document.querySelectorAll('#students .pick').forEach(b=>b.checked=false);updateBulk();};
+document.querySelectorAll('#bulk [data-bulk]').forEach(b=>b.onclick=()=>applyBulk(b.dataset.bulk));
 function refreshFilters(){
  const all=roster(month), current=el('group').value;
  const groups=[...new Set(all.map(s=>s.group))].sort();
